@@ -1,3 +1,7 @@
+/* Gracie Mitchell | CSC-4510 | Semantic Analysis Phase: create the array-of-BSTs id_table and
+ * share it with the scanner (pragmas) and parser (declarations, scoped lookup, type checks).
+ * Gracie Mitchell | CSC-4510 | Parser Phase integration: invoke recursive-descent parser.
+ * Original author and copyright notice retained below. */
  /*************************************************************************************************
  *
  * lille Compiler
@@ -40,11 +44,11 @@
 
 #include "lille_exception.h"
 #include "scanner.h"
-//#include "parser.h"
+#include "parser.h"
 #include "symbol.h"
 #include "error_handler.h"
 //#include "code_gen.h"
-//#include "id_table.h"
+#include "id_table.h"
 
 using namespace std;
 using namespace std::chrono;
@@ -125,7 +129,7 @@ bool process_command_line(int argc, char *argv[]) {
 				// Generate a named output file holding the PAL code.
 				if (i + 1 < argc)			// A file name is expected after the -o flag
 				{
-					code_filename = argv[i++];	// Increment i so we do not get the argument on the next loop iteration.
+					code_filename = argv[++i];	// Increment i so we do not get the argument on the next loop iteration.
 					cflag = true;
 				}
 				else	// No file name provided
@@ -200,16 +204,12 @@ bool process_command_line(int argc, char *argv[]) {
 			else
 				err = new error_handler(source_filename, listing_filename);
 
-			// THE FOLLOWIG CODE IS FOR TESTING PURPOSES ONLY.
-                        scan = new scanner(source_filename, id_tab, err);
-
-                        token* tok;
-                        do
-                        {
-                                tok = scan->get_token();
-                        } while (tok->get_sym() != symbol::end_of_program);
-                        //END OF CODE FOR TESTING PURPOSES
-
+            // Scanner supplies tokens; parser enforces Lille grammatical order.
+            // Symbol table first: the scanner needs it for pragmas, the parser for semantics.
+            id_tab = new id_table(err);
+            scan = new scanner(source_filename, id_tab, err);
+            parser syntax_parser(scan, err, id_tab);
+            syntax_parser.parse();
 
 			// Create a symbol_table object
 
