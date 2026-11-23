@@ -23,7 +23,6 @@
  */
 
 #include <iostream>
-#include <iomanip>
 #include <string>
 
 #include "token.h"
@@ -39,7 +38,10 @@ id_table::id_table(error_handler* err)
 	error = err;
 	// Every scope starts as an empty tree.
 	for (int i = 0; i < max_depth; i++)
+	{
 		sym_table[i] = NULL;
+		next_offset[i] = 0;
+	}
 	scope_level = 0;        // Level 0 = predefined identifiers and the program name.
 	add_predefined();
 }
@@ -115,7 +117,7 @@ void id_table::print_inorder(node* root)
 	if (root == NULL)
 		return;
 	print_inorder(root->left);
-	cout << "    " << root->entry->to_string() << endl;
+	cout << root->entry->to_string() << endl;
 	print_inorder(root->right);
 }
 
@@ -144,6 +146,7 @@ void id_table::enter_scope()
 		throw lille_exception("Internal compiler error: scopes nested too deeply.");
 	scope_level++;
 	sym_table[scope_level] = NULL;
+	next_offset[scope_level] = 0;       // data slots are numbered from 0 in every new scope
 	if (debugging)
 		cout << "[id_table] enter scope " << scope_level << endl;
 }
@@ -185,6 +188,11 @@ bool id_table::add_table_entry(id_table_entry* entry)
 			error->flag(entry->token_of(), 82);     // Identifier declared multiple times in same block.
 		return false;
 	}
+	// Data items (not procedures, functions or the program name) get the next
+	// slot in this scope. Every PAL value has size 1, so slots are 0, 1, 2, ...
+	// These offsets are a simple placeholder until code generation.
+	if (!entry->is_subprogram() and !entry->type_of().is_type(lille_type::type_prog))
+		entry->set_offset(next_offset[scope_level]++);
 	if (debugging)
 		cout << "[id_table] insert " << entry->to_string() << endl;
 	return true;
@@ -244,39 +252,30 @@ void id_table::set_debugging(bool on)
 
 void id_table::dump_id_table(bool dump_all)
 {
-	// Column header shared by every scope block.
-	auto header = []() {
-		cout << "    " << left
-		     << setw(16) << "NAME" << setw(9) << "TYPE" << setw(13) << "KIND"
-		     << setw(7) << "LEVEL" << setw(6) << "LINE" << setw(6) << "POS"
-		     << setw(8) << "OFFSET" << "OTHER" << endl;
-		cout << "    " << string(86, '-') << endl;
-	};
-
+	// Format follows the reference output: a "scope level N" heading, a rule,
+	// then one line per identifier in inorder (alphabetical) order.
 	if (!dump_all)
 	{
 		cout << "Dump of idtable for current scope only." << endl;
 		cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << endl;
-		cout << "Scope level " << scope_level << ":" << endl;
-		header();
+		cout << "scope level " << scope_level << endl;
+		cout << "------------------" << endl;
 		print_inorder(sym_table[scope_level]);
-		cout << endl;
 	}
 	else
 	{
 		cout << endl;
 		cout << "Dump of the entire symbol table (exiting scope level " << scope_level << ")." << endl;
-		cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << endl;
+		cout << "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~" << endl;
 		// Outermost first, so the dump reads from global to local.
 		for (int level = 0; level <= scope_level; level++)
 		{
-			cout << "Scope level " << level << ":" << endl;
-			header();
+			cout << "scope level " << level << endl;
+			cout << "------------------" << endl;
 			if (sym_table[level] == NULL)
-				cout << "    (no identifiers declared)" << endl;
+				cout << "(no identifiers declared)" << endl;
 			else
 				print_inorder(sym_table[level]);
-			cout << endl;
 		}
 	}
 }

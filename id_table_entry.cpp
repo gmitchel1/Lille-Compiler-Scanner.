@@ -6,10 +6,9 @@
  *   - add_param(): builds the formal-parameter list used to check calls
  *     (count, type and VALUE/REF mode of every actual parameter);
  *   - is_assignable(): the rule used for :=, READ and REF actual parameters;
- *   - to_string(): formats one line of the symbol-table dump.
+ *   - to_string(): formats one line of the symbol-table dump (reference layout).
  */
 
-#include <iomanip>
 #include <sstream>
 #include <string>
 
@@ -135,7 +134,7 @@ bool id_table_entry::is_assignable()
 	return kind.is_kind(lille_kind::variable) or kind.is_kind(lille_kind::ref_param);
 }
 
-string id_table_entry::kind_to_string()
+string id_table_entry::kind_to_string()   // descriptive kind, available for debugging output
 {
 	// lille_kind has no value for subprograms, so name them from their type instead
 	// of printing the less helpful "UNKNOWN".
@@ -147,40 +146,37 @@ string id_table_entry::kind_to_string()
 
 string id_table_entry::to_string()
 {
+	// Same "Label: value" layout as the reference symbol-table output.
 	ostringstream out;
-	out << left
-	    << setw(16) << name
-	    << setw(9)  << typ.to_string()
-	    << setw(13) << kind_to_string()
-	    << setw(7)  << lev
-	    << setw(6)  << (line == 0 ? string("-") : std::to_string(line))
-	    << setw(6)  << (line == 0 ? string("-") : std::to_string(pos))
-	    << setw(8)  << offset;
+	out << "Token Name: " << name
+	    << " Line No: " << line
+	    << " Position: " << pos
+	    << "  Type: " << typ.to_string()
+	    << "  Kind: " << kind.to_string()
+	    << "  Level: " << lev
+	    << "  Offset: " << offset
+	    << "  Trace?: " << (trace ? 1 : 0);
 
-	// Extra information that only applies to some identifiers.
-	string extra = "";
 	if (is_subprogram())
 	{
-		extra += "params=" + std::to_string(num_params);
+		out << " #params: " << num_params;
+		// Also list each formal parameter (name, mode, type) to show what calls are checked against.
 		if (num_params > 0)
 		{
-			extra += " (";
+			out << " (";
 			for (id_table_entry* p = p_list; p != NULL; p = p->next_param)
 			{
-				extra += p->name + ": " + (p->kind.is_kind(lille_kind::ref_param) ? "REF " : "VALUE ")
-				       + p->typ.to_string();
+				out << p->name << ": " << (p->kind.is_kind(lille_kind::ref_param) ? "REF " : "VALUE ")
+				    << p->typ.to_string();
 				if (p->next_param != NULL)
-					extra += "; ";
+					out << "; ";
 			}
-			extra += ")";
+			out << ")";
 		}
 		if (typ.is_type(lille_type::type_func))
-			extra += " returns " + r_ty.to_string();
+			out << " Return ty: " << r_ty.to_string();
 	}
 	else if (has_value)
-		extra += "value=" + value_to_string();
-	if (trace)
-		extra += (extra.empty() ? "" : " ") + string("[TRACE]");
-	out << extra;
+		out << "  Value: " << value_to_string();
 	return out.str();
 }

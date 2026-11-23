@@ -42,6 +42,7 @@ private:
 	static const int max_depth = 100;   // Maximum static nesting depth supported.
 	node* sym_table[max_depth];         // sym_table[level] = root of the BST for that scope level.
 	int scope_level;                    // Index of the innermost (current) scope.
+	int next_offset[max_depth];         // Next free data slot in each scope (variables/params get 0, 1, 2, ...).
 	bool debugging {false};             // Extra tracing output; off for submission (pragma DEBUG(ON) turns it on).
 
 	// Recursive BST helpers.

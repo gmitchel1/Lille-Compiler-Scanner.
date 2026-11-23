@@ -43,7 +43,7 @@ sym_table[3] -> ...  deeper nesting
 * **Insert** (`add_table_entry`) — BST insert into `sym_table[scope_level]`, keyed on the upper-case name. If the name is already in *that* tree, error 82 is reported. A name in an outer tree may be redeclared (shadowing).
 * **Lookup** (`lookup`) — search `sym_table[scope_level]`, then `scope_level-1`, … down to 0; the first match is the innermost visible declaration. Not found → error 81.
 * **Enter scope** — `scope_level++` and start an empty tree. Done for the program body, each procedure/function (after its name is inserted in the enclosing scope), and each FOR loop.
-* **Exit scope** — print *all* active levels with an inorder traversal (alphabetical), then delete the innermost tree's nodes and `scope_level--`. Entries are kept alive because a subprogram's parameter list still points to them.
+* **Exit scope** — print *all* active levels (format follows the reference output) with an inorder traversal (alphabetical), then delete the innermost tree's nodes and `scope_level--`. Entries are kept alive because a subprogram's parameter list still points to them.
 
 ## Semantic rules checked
 
@@ -82,5 +82,5 @@ The parser stops at the **first** error (syntax or semantic), as the assignment 
 ## Notes
 
 * Debugging output in `scanner.h` and `id_table.h` is off. The symbol-table dump is not tied to the debug flag and is always printed.
-* Offsets are stored (always 0) for the code-generation phase.
+* Offsets: each data item gets the next slot in its scope (0, 1, 2, …), as in the reference output. They are placeholders until code generation.
 * Interpretation choices where the Lille documentation should be checked: VALUE parameters are read-only (error 85's wording); `READ` accepts string variables; `**` requires both operands to have the same arithmetic type.
