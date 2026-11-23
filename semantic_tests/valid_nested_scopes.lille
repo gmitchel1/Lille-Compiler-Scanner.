@@ -1,0 +1,37 @@
+-- Valid: nested procedures/functions, shadowing, FOR scopes, constants.
+program nested is
+    count : integer;
+    limit : constant integer := 3;
+    rate  : constant real := 1.5;
+    title : string := "Totals";
+    flag  : boolean;
+
+    function square(n: value integer) return integer is
+    begin
+        return n * n;
+    end square;
+
+    procedure outer(total: ref integer; scale: value real) is
+        count : real;          -- hides the global COUNT inside OUTER
+        procedure inner(x: value integer) is
+            msg : string;
+        begin
+            msg := "inner sees x = " & int2string(x);
+            writeln msg;
+            total := total + square(x);
+        end inner;
+    begin
+        count := scale * rate;
+        for i in 1..limit loop
+            inner(i);
+        end loop;
+        writeln "scaled: " & real2string(count);
+    end outer;
+begin
+    count := 0;
+    outer(count, int2real(2));
+    flag := count > 10;
+    if flag then
+        writeln title & ": " & int2string(count);
+    end if;
+end nested;

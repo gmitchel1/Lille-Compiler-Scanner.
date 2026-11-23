@@ -1,0 +1,6 @@
+program p is
+    x : integer;
+begin
+    x := 4;
+    writeln "x = " & x;
+end p;

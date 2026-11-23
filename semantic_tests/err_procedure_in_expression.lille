@@ -1,0 +1,9 @@
+program p is
+    x : integer;
+    procedure q is
+    begin
+        null;
+    end q;
+begin
+    x := q;
+end p;

@@ -1,0 +1,6 @@
+program p is
+begin
+    for i in 1..2.5 loop
+        null;
+    end loop;
+end p;

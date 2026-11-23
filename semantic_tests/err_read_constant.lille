@@ -1,0 +1,5 @@
+program p is
+    k : constant integer := 1;
+begin
+    read k;
+end p;

@@ -1,0 +1,8 @@
+program p is
+    function f(n: value integer) return integer is
+    begin
+        null;
+    end f;
+begin
+    writeln int2string(f(1));
+end p;

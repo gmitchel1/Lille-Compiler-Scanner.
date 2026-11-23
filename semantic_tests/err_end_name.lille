@@ -1,0 +1,8 @@
+program p is
+    procedure q is
+    begin
+        null;
+    end r;
+begin
+    q;
+end p;

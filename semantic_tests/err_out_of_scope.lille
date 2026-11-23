@@ -1,0 +1,10 @@
+program p is
+    procedure q is
+        local : integer;
+    begin
+        local := 1;
+    end q;
+begin
+    q;
+    local := 2;
+end p;

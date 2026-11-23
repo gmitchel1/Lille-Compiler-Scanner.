@@ -1,0 +1,5 @@
+program p is
+    k : constant integer;
+begin
+    null;
+end p;

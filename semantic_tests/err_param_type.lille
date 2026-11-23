@@ -1,0 +1,8 @@
+program p is
+    procedure q(x: value integer) is
+    begin
+        null;
+    end q;
+begin
+    q("five");
+end p;

@@ -1,0 +1,5 @@
+program p is
+    k : constant integer := "ten";
+begin
+    null;
+end p;

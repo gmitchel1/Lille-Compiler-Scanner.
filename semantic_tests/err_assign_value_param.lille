@@ -1,0 +1,8 @@
+program p is
+    procedure q(n: value integer) is
+    begin
+        n := 1;
+    end q;
+begin
+    q(2);
+end p;

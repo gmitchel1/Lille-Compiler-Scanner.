@@ -1,0 +1,6 @@
+program p is
+    b : boolean;
+begin
+    b := true;
+    writeln b;
+end p;

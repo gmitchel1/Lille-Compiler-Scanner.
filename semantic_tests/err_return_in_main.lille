@@ -1,0 +1,4 @@
+program p is
+begin
+    return;
+end p;

@@ -1,0 +1,7 @@
+program p is
+    i : integer;
+    r : real;
+begin
+    r := 2.5;
+    i := i + r;
+end p;

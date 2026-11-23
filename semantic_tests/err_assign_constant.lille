@@ -1,0 +1,5 @@
+program p is
+    max : constant integer := 10;
+begin
+    max := 5;
+end p;

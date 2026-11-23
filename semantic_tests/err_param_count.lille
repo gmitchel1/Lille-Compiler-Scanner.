@@ -1,0 +1,9 @@
+program p is
+    a : integer;
+    procedure q(x: value integer; y: ref integer) is
+    begin
+        y := x;
+    end q;
+begin
+    q(1);
+end p;
