@@ -1,4 +1,8 @@
 /*
+ * Gracie Mitchell | CSC-4510 | Semantic Analysis Phase
+ * Pragmas TRACE/UNTRACE, DEBUG and ERROR_LIMIT now act on the symbol table / error handler.
+ */
+/*
  * Gracie Mitchell | CSC-4510 | Scanner Phase corrections
  * Validates exponent signs and nonempty strings, improves numeric errors,
  * and documents lexical decisions. Original author notice follows.
@@ -786,7 +790,7 @@ void scanner::parse_pragma()
 	{
 		if (current_symbol->get_sym() == symbol::integer)
         {
-			// INSERT CODE HERE
+			error->set_error_limit(current_integer_value);	// Semantic phase: honour ERROR_LIMIT(n).
         }
 		else
 			error->flag(current_line_number, current_pos_on_line, 71);	// pragma ERROR_LIMIT requires a numeric argument.
@@ -797,7 +801,8 @@ void scanner::parse_pragma()
 			// Turn on tracing flag in the symbol table for this identifier.
 			// Do not generate an error if the identifier is not present!
 		{
-            // INSERT CODE HERE
+			if (id_tab != NULL)
+				id_tab->trace(current_identifier_name, true);	// Semantic phase: mark entry as traced.
 		}
 		else
 			error->flag(current_line_number, current_pos_on_line, 72);	// pragma TRACE requires a variable name.
@@ -808,7 +813,8 @@ void scanner::parse_pragma()
             // Turn off tracing flag in the symbol table for this identifier.
             // Do not generate an error if the identifier is not present!
         {
-            // INSERT CODE HERE
+			if (id_tab != NULL)
+				id_tab->trace(current_identifier_name, false);	// Semantic phase: clear trace flag.
         }
 		else
 			error->flag(current_line_number, current_pos_on_line, 72);	// pragma UNTRACE requires a variable name.
@@ -817,8 +823,13 @@ void scanner::parse_pragma()
 	{
 		if (current_symbol->get_sym() == symbol::identifier)
 		{
-			// INSERT CODE HERE
             // pragma DEBUG requires either ON or OFF as the argument.
+			if (current_identifier_name == "ON" and id_tab != NULL)
+				id_tab->set_debugging(true);
+			else if (current_identifier_name == "OFF" and id_tab != NULL)
+				id_tab->set_debugging(false);
+			else if (current_identifier_name != "ON" and current_identifier_name != "OFF")
+				error->flag(current_line_number, current_pos_on_line, 73);	// ON or OFF expected.
 		}
 		else
 			error->flag(current_line_number, current_pos_on_line, 72);	// pragma TRACE requires a variable name.
