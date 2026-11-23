@@ -1,3 +1,5 @@
+/* Gracie Mitchell | CSC-4510 | Parser Phase: add syntax error diagnostic.
+ * Original author and copyright notice retained below. */
 /*
  * Gracie Mitchell | CSC-4510 | Scanner Phase corrections
  * Adds descriptive lexical errors for empty strings, exponent signs, and numeric punctuation.
@@ -164,6 +166,7 @@ void error_handler::initialize_error_messages()
 	error_message[73] = "ON or OFF expected.";
 	error_message[74] = "illegal character.";
 	// Scanner-specific lexical errors; keep legacy numeric codes unchanged.
+	error_message[133] = "Syntax error: unexpected token or missing required symbol.";
 	error_message[130] = "Empty string literals are not permitted.";
 	error_message[131] = "Exponent sign (+ or -) required after E.";
 	error_message[132] = "Malformed numeric literal: unexpected decimal point.";

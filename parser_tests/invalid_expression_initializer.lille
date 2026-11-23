@@ -1,0 +1,5 @@
+program example is
+ x : integer := 1 + 2;
+begin
+ null;
+end;

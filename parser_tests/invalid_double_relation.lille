@@ -1,0 +1,4 @@
+program example is
+begin
+ if 1 < 2 < 3 then null; end if;
+end;

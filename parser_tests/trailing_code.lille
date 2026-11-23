@@ -1,0 +1,5 @@
+program bad is
+begin
+ writeln "hi";
+end;
+writeln "oops";

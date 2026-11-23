@@ -1,0 +1,4 @@
+program okay is
+begin
+ null;
+end okay;

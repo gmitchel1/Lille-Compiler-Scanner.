@@ -1,0 +1,4 @@
+program example is
+begin
+ hello();
+end;

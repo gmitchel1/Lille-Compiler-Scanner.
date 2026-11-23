@@ -1,0 +1,8 @@
+program demo is
+ function twice(n: value integer) return integer is
+ begin
+  return n + n;
+ end twice;
+begin
+ writeln twice(3);
+end demo;

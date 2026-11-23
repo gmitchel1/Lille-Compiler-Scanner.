@@ -1,0 +1,5 @@
+program bad is
+begin
+ if 1 = 1 then
+   writeln "hi";
+end;

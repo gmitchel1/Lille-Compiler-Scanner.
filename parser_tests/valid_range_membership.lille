@@ -1,0 +1,6 @@
+program example is
+begin
+ if 3 in 1..5 then
+  null;
+ end if;
+end;

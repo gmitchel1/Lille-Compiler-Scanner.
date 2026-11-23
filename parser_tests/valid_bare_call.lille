@@ -1,0 +1,5 @@
+program example is
+ procedure hello is begin null; end;
+begin
+ hello;
+end;

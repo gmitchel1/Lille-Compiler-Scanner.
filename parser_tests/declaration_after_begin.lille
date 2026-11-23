@@ -1,0 +1,4 @@
+program bad is
+begin
+ x: integer;
+end;
