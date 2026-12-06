@@ -84,3 +84,5 @@ The parser stops at the **first** error (syntax or semantic), as the assignment 
 * Debugging output in `scanner.h` and `id_table.h` is off. The symbol-table dump is not tied to the debug flag and is always printed.
 * Offsets: each data item gets the next slot in its scope (0, 1, 2, …), as in the reference output. They are placeholders until code generation.
 * Interpretation choices where the Lille documentation should be checked: VALUE parameters are read-only (error 85's wording); `READ` accepts string variables; `**` requires both operands to have the same arithmetic type.
+
+> **Final phase update:** the parser no longer stops at the first error (see ERROR_RECOVERY_README.md), and READ now requires integer or real variables (error 86).
