@@ -1,0 +1,56 @@
+*** SYNTAX ERROR: Parameter mode expected. Error #94 at (2, 17).
+*** SYNTAX ERROR: A colon (:) is expected. Error #6 at (2, 28).
+
+Dump of the entire symbol table (exiting scope level 2).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: Q Line No: 2 Position: 11  Type: PROC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 2 (A: VALUE INTEGER; B: REF REAL)
+scope level 2
+------------------
+Token Name: A Line No: 2 Position: 13  Type: INTEGER  Kind: VALUE_PARAM  Level: 2  Offset: 0  Trace?: 0
+Token Name: B Line No: 2 Position: 26  Type: REAL  Kind: REF_PARAM  Level: 2  Offset: 1  Trace?: 0
+*** SYNTAX ERROR: A semicolon (;) is expected. Error #5 at (6, 31).
+
+Dump of the entire symbol table (exiting scope level 2).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: Q Line No: 2 Position: 11  Type: PROC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 2 (A: VALUE INTEGER; B: REF REAL)
+Token Name: R Line No: 6 Position: 11  Type: PROC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 2 (A: VALUE INTEGER; B: VALUE INTEGER)
+scope level 2
+------------------
+Token Name: A Line No: 6 Position: 13  Type: INTEGER  Kind: VALUE_PARAM  Level: 2  Offset: 0  Trace?: 0
+Token Name: B Line No: 6 Position: 31  Type: INTEGER  Kind: VALUE_PARAM  Level: 2  Offset: 1  Trace?: 0
+*** SEMANTIC ERROR: Actual and formal parameter kinds do not match. Error #99 at (11, 6).
+
+Dump of the entire symbol table (exiting scope level 1).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: Q Line No: 2 Position: 11  Type: PROC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 2 (A: VALUE INTEGER; B: REF REAL)
+Token Name: R Line No: 6 Position: 11  Type: PROC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 2 (A: VALUE INTEGER; B: VALUE INTEGER)
+Errors by phase: 0 lexical, 3 syntax, 1 semantic.
+Execution completed in N milliseconds with 4 errors found.
+exit status: 0

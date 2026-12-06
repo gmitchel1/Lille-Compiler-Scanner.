@@ -1,0 +1,17 @@
+*** SEMANTIC ERROR: Exit statement is only valid inside a loop. Error #89 at (3, 4).
+
+Dump of the entire symbol table (exiting scope level 1).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+(no identifiers declared)
+Errors by phase: 0 lexical, 0 syntax, 1 semantic.
+Execution completed in N milliseconds with 1 errors found.
+exit status: 0

@@ -1,0 +1,35 @@
+*** SEMANTIC ERROR: Type of expression does not match function return type. Error #87 at (5, 11).
+
+Dump of the entire symbol table (exiting scope level 2).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: GRADECASE Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: INC Line No: 3 Position: 11  Type: FUNC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 1 (A: VALUE INTEGER) Return ty: INTEGER
+Token Name: N Line No: 2 Position: 2  Type: INTEGER  Kind: VARIABLE  Level: 1  Offset: 0  Trace?: 0
+scope level 2
+------------------
+Token Name: A Line No: 3 Position: 15  Type: INTEGER  Kind: VALUE_PARAM  Level: 2  Offset: 0  Trace?: 0
+
+Dump of the entire symbol table (exiting scope level 1).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: GRADECASE Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: INC Line No: 3 Position: 11  Type: FUNC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 1 (A: VALUE INTEGER) Return ty: INTEGER
+Token Name: N Line No: 2 Position: 2  Type: INTEGER  Kind: VARIABLE  Level: 1  Offset: 0  Trace?: 0
+Errors by phase: 0 lexical, 0 syntax, 1 semantic.
+Execution completed in N milliseconds with 1 errors found.
+exit status: 0

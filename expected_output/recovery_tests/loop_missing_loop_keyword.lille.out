@@ -1,0 +1,34 @@
+*** SYNTAX ERROR: A LOOP symbol is expected. Error #40 at (6, 2).
+*** SYNTAX ERROR: A LOOP symbol is expected. Error #40 at (9, 2).
+
+Dump of the entire symbol table (exiting scope level 2).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: I Line No: 2 Position: 1  Type: INTEGER  Kind: VARIABLE  Level: 1  Offset: 0  Trace?: 0
+scope level 2
+------------------
+Token Name: J Line No: 8 Position: 5  Type: INTEGER  Kind: FOR_IDENT  Level: 2  Offset: 0  Trace?: 0
+
+Dump of the entire symbol table (exiting scope level 1).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: P Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: I Line No: 2 Position: 1  Type: INTEGER  Kind: VARIABLE  Level: 1  Offset: 0  Trace?: 0
+Errors by phase: 0 lexical, 2 syntax, 0 semantic.
+Execution completed in N milliseconds with 2 errors found.
+exit status: 0

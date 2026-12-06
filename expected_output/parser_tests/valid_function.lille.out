@@ -1,0 +1,31 @@
+
+Dump of the entire symbol table (exiting scope level 2).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: DEMO Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: TWICE Line No: 2 Position: 10  Type: FUNC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: INTEGER
+scope level 2
+------------------
+Token Name: N Line No: 2 Position: 16  Type: INTEGER  Kind: VALUE_PARAM  Level: 2  Offset: 0  Trace?: 0
+
+Dump of the entire symbol table (exiting scope level 1).
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+scope level 0
+------------------
+Token Name: DEMO Line No: 1 Position: 8  Type: PROG  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0
+Token Name: INT2REAL Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: REAL
+Token Name: INT2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: STRING
+Token Name: REAL2INT Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: INTEGER
+Token Name: REAL2STRING Line No: 0 Position: 0  Type: FUNC  Kind: UNKNOWN  Level: 0  Offset: 0  Trace?: 0 #params: 1 (N: VALUE REAL) Return ty: STRING
+scope level 1
+------------------
+Token Name: TWICE Line No: 2 Position: 10  Type: FUNC  Kind: UNKNOWN  Level: 1  Offset: 0  Trace?: 0 #params: 1 (N: VALUE INTEGER) Return ty: INTEGER
+Execution completed in N milliseconds with 0 errors found.
+exit status: 0
