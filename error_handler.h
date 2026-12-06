@@ -1,4 +1,8 @@
 /*
+ * Gracie Mitchell | CSC-4510 | Error Recovery / Completed Compiler Phase
+ * Adds per-category error counts (lexical / syntax / semantic) and error categorisation.
+ */
+/*
  * error_handler.h
  *
  * Written:            1 June 2020
@@ -30,6 +34,9 @@ private:
 	ofstream listing_file;
 	int error_num;
 	int error_limit;
+	int lexical_num {0};			// errors reported by the scanner
+	int syntax_num {0};			// syntax errors reported by the parser
+	int semantic_num {0};			// static-semantic errors reported by the parser
 
 	struct error_list {
 		int line_no;
@@ -45,6 +52,7 @@ private:
 	string error_message[max_error_message_index];		// Array with error message
 	void initialize_error_messages();					// set up the array of error messages
 	void add_error_to_list(int line, int pos, int err);
+	string category_of(int error_no);					// "SYNTAX" or "SEMANTIC" for a parser-reported error
 
 public:		
 	error_handler(string source_file_name);								// Constructor. No listing file needed
@@ -55,6 +63,9 @@ public:
 	void set_error_limit(int i);
 	void generate_listing();											// Generate a listing file.
 	int error_count();													// Number of errors found so far.
+	int lexical_count();												// ... of which lexical
+	int syntax_count();													// ... of which syntax
+	int semantic_count();												// ... of which semantic
 };
 
 

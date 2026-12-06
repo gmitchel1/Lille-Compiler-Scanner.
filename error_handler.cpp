@@ -1,3 +1,12 @@
+/* Gracie Mitchell | CSC-4510 | Error Recovery / Completed Compiler Phase
+ * - Every error is labelled LEXICAL, SYNTAX or SEMANTIC and carries its number, line and position.
+ * - Errors are counted per category so the final summary shows what recovery found.
+ * - Fixed add_error_to_list() (it compared line and position separately, so errors could be stored out
+ *   of order) and the listing constructor (err_list was never initialised and the listing file never opened).
+ * - Implemented generate_listing() (the -l flag): numbered source lines with each error underneath.
+ * - Missing source files now raise a lille_exception (a thrown std::string used to abort the program).
+ * - New messages 134 (WHEN expected) and 135 (expression expected) used by Scheme 2 recovery.
+ */
 /* Gracie Mitchell | CSC-4510 | Parser Phase: add syntax error diagnostic.
  * Original author and copyright notice retained below. */
 /*
@@ -41,8 +50,7 @@ error_handler::error_handler()
 	}
 	else
 {
-		cerr << "File named \"" + default_source_file_name + "\" does not exist." << endl;
-		throw("File named \"" + default_source_file_name + "\" does not exist.");
+		throw lille_exception("File named \"" + default_source_file_name + "\" does not exist.");
 }
 	listing_file.open(default_listing_file_name);
 }
@@ -63,7 +71,7 @@ error_handler::error_handler(string source_file_name)
 		source_file.open(source_file_name); // Open source file for reading.
 	}
 	else
-		throw("File named \"" + source_file_name + "\" does not exist.");
+		throw lille_exception("File named \"" + source_file_name + "\" does not exist.");
 	// listing_file.open(default_listing_file_name);
 }
 
@@ -73,7 +81,7 @@ error_handler::error_handler(string source_file_name, string list_file_name)
 {
 	listing_required = true;
 	error_num = 0;
-	listing_required = true;
+	err_list = NULL;		// Final phase fix: was left uninitialised, so the first error could crash the listing.
 	listing_filename = list_file_name;
 	initialize_error_messages();
 	error_limit = 10000;
@@ -82,7 +90,8 @@ error_handler::error_handler(string source_file_name, string list_file_name)
 		source_file.open(source_file_name); // Open source file for reading.
 	}
 	else
-		throw("File named \"" + source_file_name + "\" does not exist.");
+		throw lille_exception("File named \"" + source_file_name + "\" does not exist.");
+	listing_file.open(listing_filename);	// Final phase fix: the listing file was never opened.
 }
 
 
@@ -219,12 +228,18 @@ void error_handler::initialize_error_messages()
 	error_message[121] = "Function call expected.";
 	error_message[122] = "Formal and actual parameter types do not match.";
 	error_message[123] = "Functions can only have value parameters.";
+	// Final phase (Scheme 2 error recovery).
+	error_message[134] = "A WHEN symbol is expected.";
+	error_message[135] = "An expression is expected (identifier, literal, '(', NOT, ODD, + or -).";
 
 }
 
 
 void error_handler::add_error_to_list(int line, int pos, int err)
 // Add error details to list so it can be added to listing file later.
+// Final phase fix: the list is kept sorted by (line, position). The original code compared the line
+// and the position independently, so an error on a later line but an earlier column could be put first.
+// Errors at the same place keep the order in which they were found (stable insertion).
 {
 	error_list* next_err = new error_list;
 	next_err->line_no = line;
@@ -232,50 +247,51 @@ void error_handler::add_error_to_list(int line, int pos, int err)
 	next_err->err_no = err;
 	next_err->next = NULL;
 
-	error_list* temp1;
-	error_list* temp2;
+	auto before = [](error_list* a, error_list* b) {	// true if a must be listed before b
+		return (a->line_no < b->line_no) or ((a->line_no == b->line_no) and (a->pos_no < b->pos_no));
+	};
 
-	if (err_list == NULL)
+	if ((err_list == NULL) or before(next_err, err_list))
+	{
+		next_err->next = err_list;		// new head of the list
 		err_list = next_err;
+	}
 	else
 	{
-		// check if new error is to become the head of the error_list
-		if ((err_list->line_no >= next_err->line_no) and (err_list->pos_no > next_err->pos_no))
-		{
-			// insert at head of list
-			next_err->next = err_list;
-			err_list = next_err;
-		}
-		else
-		{
-			// insert the next_err into its correct place in the list
-			temp1 = err_list;
-			temp2 = temp1->next;
-			while ((temp2 != NULL) and (temp2->line_no < next_err->line_no))
-			{
-				temp1 = temp1->next;
-				temp2 = temp2->next;
-			}
-			// either at the end of the list, or there are multiple errors on this line
-			while ((temp2 != NULL) and (temp2->pos_no <= next_err->pos_no))
-			{
-				temp1 = temp1->next;
-				temp2 = temp2->next;
-			}
-			// now at the insertion point
-			next_err->next = temp2;
-			temp1->next = next_err;
-		}
+		error_list* temp = err_list;
+		while ((temp->next != NULL) and !before(next_err, temp->next))
+			temp = temp->next;
+		next_err->next = temp->next;
+		temp->next = next_err;
 	}
 }
+
+string error_handler::category_of(int error_no)
+// Which compiler phase detected an error with this number when reported against a token.
+// (Errors reported by line/position come from the scanner and are always LEXICAL.)
+{
+	switch (error_no)
+	{
+	case 75: case 81: case 82: case 84: case 85: case 86: case 87: case 88: case 89: case 90:
+	case 91: case 93: case 97: case 98: case 99: case 100: case 102: case 103: case 104:
+	case 107: case 109: case 110: case 111: case 114: case 115: case 116: case 117: case 118:
+	case 119: case 120: case 121: case 122: case 123:
+		return "SEMANTIC";
+	default:
+		return "SYNTAX";
+	}
+}
+
 
 void error_handler::flag(int line_number, int pos_on_line, int error_no)
 // Error detected by scanner at specified position.
 {
 	error_num++;
+	lexical_num++;
 	if (error_num <= error_limit)
 	{
-		cerr << "ERROR: " << error_message[error_no] << " Error at (" << line_number << ", " << pos_on_line << ")." << endl;
+		cerr << "*** LEXICAL ERROR: " << error_message[error_no] << " Error #" << error_no
+		     << " at (" << line_number << ", " << pos_on_line << ")." << endl;
 		add_error_to_list(line_number, pos_on_line, error_no);
 	}
 }
@@ -286,12 +302,21 @@ void error_handler::flag(token* tok, int error_no)
 {
 	// Generate an error message and retain the token and message in an appropriate data structure
 	// so that a listing file can be generated at the completion of the compilation.
+	// Every error is counted (and so reflected in the final error count), even past the error limit.
+	string category = category_of(error_no);
 	error_num++;
+	if (category == "SEMANTIC")
+		semantic_num++;
+	else
+		syntax_num++;
 	if (error_num <= error_limit)
 	{
-		cerr << "*** ERROR: " << error_message[error_no] << " Error #"  << error_no << " at (" << tok->get_line_number() << ", " << tok->get_pos_on_line() << ")." << endl;
+		cerr << "*** " << category << " ERROR: " << error_message[error_no] << " Error #"  << error_no
+		     << " at (" << tok->get_line_number() << ", " << tok->get_pos_on_line() << ")." << endl;
 		add_error_to_list(tok->get_line_number(), tok->get_pos_on_line(), error_no);
 	}
+	else if (error_num == error_limit + 1)
+		cerr << "*** Error limit (" << error_limit << ") reached; further errors are counted but not shown." << endl;
 }
 
 
@@ -302,24 +327,35 @@ void error_handler::set_error_limit(int i)
 
 
 void error_handler::generate_listing()
-// generate a listing file.
+// generate a listing file: every source line with its line number, and each error recorded
+// for that line printed underneath with a caret under the reported position.
 {
-	error_list* error_this_line;
-	int line_number {1};
-	int err_count = 0;
+	if (!listing_required or !listing_file.is_open())
+		return;		// no listing file name was provided.
+
 	string source_line;
-	const int no_width = 4;
-	const int space = 1;
-	bool enter_loop {false};
+	int line_number = 1;
+	error_list* err = err_list;		// sorted by (line, position)
 
-	if (listing_required)
+	source_file.clear();
+	source_file.seekg(0);
+	while (getline(source_file, source_line))
 	{
-		// GENERATE THE LISTING FILE.
-
-		// INSERT CODE HERE.
-		
+		listing_file << setw(4) << line_number << "  " << source_line << endl;
+		while ((err != NULL) and (err->line_no <= line_number))
+		{
+			listing_file << "      " << string(err->pos_no > 0 ? err->pos_no : 0, ' ') << "^" << endl;
+			listing_file << "*** ERROR #" << err->err_no << ": " << error_message[err->err_no] << endl;
+			err = err->next;
+		}
+		line_number++;
 	}
-	// else do nothing since no listing file name was provided.
+	// Errors reported at end of file (e.g. a missing END) are listed after the last line.
+	for (; err != NULL; err = err->next)
+		listing_file << "*** ERROR #" << err->err_no << " at end of file: " << error_message[err->err_no] << endl;
+	listing_file << endl << error_num << " errors found (" << lexical_num << " lexical, " << syntax_num
+	             << " syntax, " << semantic_num << " semantic)." << endl;
+	listing_file.close();
 }
 
 
@@ -328,3 +364,7 @@ int error_handler::error_count()
 {
 	return error_num;
 }
+
+int error_handler::lexical_count()  { return lexical_num; }
+int error_handler::syntax_count()   { return syntax_num; }
+int error_handler::semantic_count() { return semantic_num; }
