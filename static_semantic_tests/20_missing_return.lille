@@ -1,0 +1,9 @@
+program gradecase is
+  n : integer;
+  function inc(a : value integer) return integer is
+  begin
+    null;
+  end inc;
+begin
+  n := inc(1);
+end;

@@ -1,0 +1,10 @@
+program p is
+	i : integer;
+begin
+	i := 0;
+	loop
+		i := i + 1;
+		exit when i > 3;
+	end if;
+	writeln "ok";
+end p;

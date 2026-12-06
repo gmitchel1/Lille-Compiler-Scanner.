@@ -1,0 +1,12 @@
+-- Scenario 2 (recovery with FOLLOW): the construct cannot be completed, recovery stops at a
+-- FOLLOW / synchronisation token, the construct is abandoned and the caller processes that token.
+program followdemo is
+	x, y : integer;
+begin
+	x := 5 * ;                -- primary(): ';' is in the sync set -> return to statement_list(), which consumes ';'
+	y := x + 1;
+	if x > then               -- primary(): THEN is in the sync set -> if_statement() continues with THEN
+		y := 2;
+	end if;
+	writeln int2string(y);
+end followdemo;

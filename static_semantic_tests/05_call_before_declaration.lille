@@ -1,0 +1,12 @@
+program gradecase is
+  procedure first is
+  begin
+    later;
+  end first;
+  procedure later is
+  begin
+    null;
+  end later;
+begin
+  first;
+end;

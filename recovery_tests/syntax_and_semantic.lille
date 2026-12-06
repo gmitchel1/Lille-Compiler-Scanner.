@@ -1,0 +1,9 @@
+program p is
+	x : integer;
+	s : string;
+begin
+	x := 1 +;
+	s := x;
+	if x then null; end if;
+	y := 2;
+end p;

@@ -1,0 +1,9 @@
+program p is
+	x : integer;
+begin
+	x := 1;
+	else
+	x := 2;
+	end;
+	x := 3;
+end p;

@@ -1,0 +1,6 @@
+program gradecase is
+begin
+  for i in 1.5 .. 3 loop
+    null;
+  end loop;
+end;

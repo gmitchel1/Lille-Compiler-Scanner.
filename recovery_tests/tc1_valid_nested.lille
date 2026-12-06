@@ -1,0 +1,27 @@
+-- Test Case 1: syntactically and semantically valid, with nested scopes
+-- (program -> procedure -> nested function -> FOR loop) and shadowing.
+program nested is
+	limit : constant integer := 3;
+	total : integer;
+	count : integer;
+
+	procedure accumulate(n : value integer; result : ref integer) is
+		count : integer;          -- shadows the global COUNT
+		function square(v : value integer) return integer is
+		begin
+			return v * v;
+		end square;
+	begin
+		count := 0;
+		for i in 1 .. n loop      -- the loop index I lives in its own scope
+			result := result + square(i);
+			count := count + 1;
+		end loop;
+	end accumulate;
+
+begin
+	total := 0;
+	count := limit;
+	accumulate(count, total);
+	writeln "Sum of squares: " & int2string(total);
+end nested;

@@ -1,0 +1,10 @@
+program gradecase is
+  x : integer;
+  procedure inner is
+    hidden : integer;
+  begin
+    hidden := 1;
+  end inner;
+begin
+  x := hidden;
+end;

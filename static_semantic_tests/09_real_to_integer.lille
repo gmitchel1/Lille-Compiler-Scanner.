@@ -1,0 +1,5 @@
+program gradecase is
+  i : integer;
+begin
+  i := 1.5;
+end;

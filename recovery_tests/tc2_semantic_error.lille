@@ -1,0 +1,14 @@
+-- Test Case 2: syntactically valid, but a REAL value is assigned to an INTEGER variable.
+program typecheck is
+	count : integer;
+	ratio : real;
+	function half(n : value integer) return real is
+	begin
+		return int2real(n) / 2.0;
+	end half;
+begin
+	count := 7;
+	ratio := half(count);
+	count := ratio;           -- semantic error 93: LHS INTEGER, RHS REAL
+	writeln real2string(ratio);
+end typecheck;

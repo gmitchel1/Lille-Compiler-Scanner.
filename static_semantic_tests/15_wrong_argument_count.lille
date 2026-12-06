@@ -1,0 +1,10 @@
+program gradecase is
+  n : integer;
+  procedure add(a : value integer; b : ref integer) is
+  begin
+    b := a + b;
+  end add;
+begin
+  n := 1;
+  add(1);
+end;

@@ -1,0 +1,10 @@
+-- Scenario 1 (recovery with FIRST): junk tokens are skipped until a token in a FIRST set
+-- is reached, and parsing resumes INSIDE the same construct.
+program firstdemo is
+	total : 5 6 integer;      -- type(): skip "5 6", stop at INTEGER (in FIRST(type)), declaration completes
+	n : integer;
+begin
+	total := 1;
+	) ) n := total;           -- statement_list(): skip ") )", stop at n (in FIRST(statement))
+	writeln int2string(n);
+end firstdemo;

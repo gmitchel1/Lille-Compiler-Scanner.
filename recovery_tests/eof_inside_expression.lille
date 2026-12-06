@@ -1,0 +1,5 @@
+-- EOF in the middle of an expression and an argument list.
+program cut is
+	n : integer;
+begin
+	n := int2string(3 +

@@ -1,0 +1,5 @@
+program gradecase is
+  cap : constant integer;
+begin
+  null;
+end;

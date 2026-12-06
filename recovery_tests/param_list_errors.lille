@@ -1,0 +1,13 @@
+program p is
+	procedure q(a : integer; b ref real) is
+	begin
+		null;
+	end q;
+	procedure r(a : value integer b : value integer) is
+	begin
+		null;
+	end r;
+begin
+	q(1, 2.0);
+	r(1, 2);
+end p;

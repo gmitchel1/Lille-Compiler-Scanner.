@@ -1,0 +1,12 @@
+program gradecase is
+  x, y : integer;
+  procedure inner is
+    x : string;
+  begin
+    x := "local";
+    y := 1;
+  end inner;
+begin
+  inner;
+  x := 2;
+end gradecase;

@@ -1,0 +1,6 @@
+program gradecase is
+  x : integer;
+  x : real;
+begin
+  null;
+end;

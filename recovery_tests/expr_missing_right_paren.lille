@@ -1,0 +1,7 @@
+program p is
+	x : integer;
+begin
+	x := (1 + 2;
+	writeln (int2string(x);
+	x := 3;
+end p;

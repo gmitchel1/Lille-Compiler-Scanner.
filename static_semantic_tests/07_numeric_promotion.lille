@@ -1,0 +1,8 @@
+program gradecase is
+  i : integer;
+  r : real;
+begin
+  i := 1;
+  r := i;
+  r := i + 2.5;
+end;

@@ -1,0 +1,4 @@
+-- EOF while still inside the declarations of a procedure.
+program cut2 is
+	x : integer;
+	procedure p(a : value integer;

@@ -1,0 +1,5 @@
+program gradecase is
+  r : real;
+begin
+  r := 2.0 ** 1.5;
+end;

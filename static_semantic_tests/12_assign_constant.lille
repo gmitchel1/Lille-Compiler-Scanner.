@@ -1,0 +1,5 @@
+program gradecase is
+  cap : constant integer := 5;
+begin
+  cap := 7;
+end;

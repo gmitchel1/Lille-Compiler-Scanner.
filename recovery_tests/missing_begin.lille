@@ -1,0 +1,5 @@
+program p is
+	x : integer;
+	writeln "hi";
+	x := 1;
+end p;

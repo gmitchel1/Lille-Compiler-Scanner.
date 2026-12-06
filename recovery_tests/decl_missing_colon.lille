@@ -1,0 +1,7 @@
+program p is
+	x integer;
+	y : real;
+begin
+	x := 1;
+	y := 2.0;
+end p;

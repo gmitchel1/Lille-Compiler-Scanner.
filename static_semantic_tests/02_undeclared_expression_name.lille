@@ -1,0 +1,5 @@
+program gradecase is
+  x : integer;
+begin
+  x := missing;
+end;

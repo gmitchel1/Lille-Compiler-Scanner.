@@ -1,0 +1,9 @@
+-- Test Case 4: the program is cut off -- the loop, the IF and the program are never closed.
+program cutoff is
+	i : integer;
+begin
+	i := 0;
+	loop
+		i := i + 1;
+		if i > 3 then
+			exit;

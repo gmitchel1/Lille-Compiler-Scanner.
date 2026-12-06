@@ -1,0 +1,5 @@
+program gradecase is
+  i : integer := 1;
+begin
+  null;
+end;

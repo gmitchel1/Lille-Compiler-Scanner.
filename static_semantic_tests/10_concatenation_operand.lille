@@ -1,0 +1,5 @@
+program gradecase is
+  msg : string;
+begin
+  msg := "A" & 1;
+end;

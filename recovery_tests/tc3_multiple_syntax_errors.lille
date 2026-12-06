@@ -1,0 +1,19 @@
+-- Test Case 3: several independent syntax errors with valid code between them.
+program multi is
+	count : integer;
+	total : integer          -- error 1: ';' missing after the declaration
+	avg   : real;
+begin
+	count := 0;
+	total := 10;
+	if count > 0             -- error 2: THEN missing
+		avg := 1.5;
+	end if;
+	writeln "between errors";
+	total := total + ;       -- error 3: operand missing in the expression
+	count := count + 1;
+	while count < 5 loop
+		count := count + 1
+	end loop;                -- error 4: ';' missing before END
+	writeln "done";
+end multi;

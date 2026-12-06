@@ -1,0 +1,9 @@
+program p is
+	x : real;
+	s : string;
+begin
+	x := 1.;
+	s := "unterminated;
+	x := 2.0 @ 3.0;
+	writeln "ok";
+end p;

@@ -1,0 +1,13 @@
+program p is
+	x : integer;
+	procedure a is
+	begin
+		x := 1;
+	procedure b is
+	begin
+		x := 2;
+	end b;
+begin
+	a;
+	b;
+end p;

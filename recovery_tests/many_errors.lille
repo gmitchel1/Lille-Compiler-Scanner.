@@ -1,0 +1,23 @@
+-- Many independent syntax errors; every valid statement between them is still analysed.
+program many is
+	a, b : integer;
+	c : real
+	d : string;
+begin
+	a := 1
+	b := 2;
+	c := 3.0 * ;
+	d := "x" & ;
+	if a > b
+		writeln "a";
+	end if;
+	while a < 10
+		a := a + 1;
+	end loop;
+	for i in 1 3 loop
+		writeln int2string(i);
+	end loop;
+	writeln int2string(a) int2string(b);
+	b := (a + 2;
+	writeln "end";
+end many;
