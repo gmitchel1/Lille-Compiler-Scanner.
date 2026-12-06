@@ -238,8 +238,14 @@ void parser::parse() {
 void parser::program() {
     // program ::= PROGRAM ident IS block ;          FOLLOW(program) = { EOF }
     const symset follow = FOLLOW_PROGRAM;
-    expect(S::program_sym, symset{S::identifier, S::is_sym} + FIRST_BLOCK, follow, __func__);
-    token* prog = expect_ident(symset{S::is_sym} + FIRST_BLOCK, follow, __func__);
+    // Scheme 2 at the start of the input: skip to PROGRAM (FIRST) or to the rest of the header /
+    // the start of the block. A misspelt keyword ("progam p is") is skipped together with the name,
+    // instead of being mistaken for the program name.
+    token* prog = nullptr;
+    if (test_and_skip(symset{S::program_sym}, symset{S::is_sym, S::begin_sym, S::procedure_sym, S::function_sym} + follow, 47, __func__)) {
+        accept();
+        prog = expect_ident(symset{S::is_sym} + FIRST_BLOCK, follow, __func__);
+    }
     // The program name is recorded at level 0 beside the predefined functions.
     if (prog != nullptr)
         declare(new id_table_entry(prog, lille_type(T::type_prog), lille_kind(lille_kind::unknown), table->scope(), 0));
@@ -260,12 +266,11 @@ token* parser::block(token* owner, int end_error, const symset& follow) {
     // FIRST(block) = { IDENT, PROCEDURE, FUNCTION, BEGIN }. The ';' after the block is the caller's.
     // follow = synchronisation set of the enclosing construct (never contains IDENT).
     // Returns the END token (used for error 109), or nullptr if END was missing.
-    const symset decl_sync = FOLLOW_DECL + follow;                       // where a declaration may stop
     const symset no_begin  = STATEMENT_KEYWORDS + S::end_sym + follow;   // BEGIN forgotten / block over
 
     test_and_skip(FIRST_BLOCK, no_begin, 78, __func__);
     while (in(FIRST_DECL)) {
-        if (at(S::identifier)) variable_declaration(decl_sync);
+        if (at(S::identifier)) variable_declaration(follow);
         else subprogram(follow);
         // After a declaration only another declaration or BEGIN may come.
         if (!in(FIRST_BLOCK)) test_and_skip(FIRST_BLOCK, no_begin, 78, __func__);
@@ -314,9 +319,14 @@ lille_type parser::type(const symset& follow) {
     return t;
 }
 
-void parser::variable_declaration(const symset& follow) {
+void parser::variable_declaration(const symset& outer) {
     // declaration ::= ident_list : [ CONSTANT ] type [ := literal ] ;
-    // follow = FOLLOW(declaration) = { IDENT, PROCEDURE, FUNCTION, BEGIN } + outer sync
+    // outer = synchronisation set of the enclosing block.
+    // follow = FOLLOW(declaration) = { IDENT, PROCEDURE, FUNCTION, BEGIN } + outer
+    // inner  = the same without IDENT, used inside the declaration: a misspelt type name such as
+    //          "intger" is an identifier and must be skipped, not taken as the next declaration.
+    const symset follow = FOLLOW_DECL + outer;
+    const symset inner = symset{S::procedure_sym, S::function_sym, S::begin_sym} + outer;
     const int before = damage;
     const symset after_colon = FIRST_TYPE + S::constant_sym;
     std::vector<token*> ids = ident_list(symset{S::colon_sym} + after_colon + S::semicolon_sym + follow);
@@ -326,13 +336,13 @@ void parser::variable_declaration(const symset& follow) {
     if (have_colon) {
         bool is_const = false;
         if (at(S::constant_sym)) { accept(); is_const = true; }
-        lille_type ty = type(symset{S::becomes_sym, S::semicolon_sym} + follow);
+        lille_type ty = type(symset{S::becomes_sym, S::semicolon_sym} + inner);   // FOLLOW(type) = { :=, ; }
 
         // Grammar permits literal initialization (not an arbitrary expression).
         token* lit = nullptr;
         if (at(S::becomes_sym)) {
             accept();
-            if (test_and_skip(FIRST_LITERAL, symset{S::semicolon_sym} + follow, 112, __func__)) {
+            if (test_and_skip(FIRST_LITERAL, symset{S::semicolon_sym} + inner, 112, __func__)) {
                 lit = cur();
                 accept();
             }
@@ -416,9 +426,10 @@ void parser::subprogram(const symset& outer) {
     const bool function = at(S::function_sym);
     accept();
     const symset follow = FOLLOW_DECL + outer;                 // FOLLOW(declaration)
+    const symset inner = symset{S::procedure_sym, S::function_sym, S::begin_sym} + outer;   // without IDENT (see variable_declaration)
     const symset header = symset{S::left_paren_sym, S::return_sym, S::is_sym};
 
-    token* id = expect_ident(header, follow, __func__);
+    token* id = expect_ident(header, inner, __func__);
     id_table_entry* sub;
     if (id != nullptr) {
         sub = new id_table_entry(id, lille_type(function ? T::type_func : T::type_proc),
@@ -439,12 +450,12 @@ void parser::subprogram(const symset& outer) {
 
     if (at(S::left_paren_sym)) {
         accept();
-        param_list(sub, function, symset{S::right_paren_sym, S::return_sym, S::is_sym} + follow);
-        expect(S::right_paren_sym, symset{S::return_sym, S::is_sym}, follow, __func__);
+        param_list(sub, function, symset{S::right_paren_sym, S::return_sym, S::is_sym} + inner);
+        expect(S::right_paren_sym, symset{S::return_sym, S::is_sym}, inner, __func__);
     }
     if (function) {
-        expect(S::return_sym, FIRST_TYPE, symset{S::is_sym} + follow, __func__);
-        sub->set_return_type(type(symset{S::is_sym} + follow));
+        expect(S::return_sym, FIRST_TYPE, symset{S::is_sym} + inner, __func__);
+        sub->set_return_type(type(symset{S::is_sym} + inner));        // FOLLOW(type) = { IS } here
     }
     // FIRST(block) is in follow, so "procedure p begin ..." (IS missing) continues with the block.
     expect(S::is_sym, FIRST_BLOCK, follow, __func__);
@@ -511,6 +522,7 @@ void parser::statement(const symset& list_follow) {
 void parser::identifier_statement(const symset& sync) {
     // ident := expr   |   ident [ ( expr {, expr} ) ]
     token* id = cur();
+    const int before = damage;
     accept();
     id_table_entry* e = lookup(id);     // may be nullptr (error 81 reported once)
 
@@ -525,8 +537,11 @@ void parser::identifier_statement(const symset& sync) {
         if (e != nullptr and !e->is_assignable() and known(e->type_of())) semantic(id, 85);
         token* start = cur();
         expr_info rhs = expression(sync);
-        if (e != nullptr and known(e->type_of()) and known(rhs.ty) and !compatible(e->type_of(), rhs.ty))
-            semantic(start, 93);        // LHS and RHS must have the same type
+        // LHS and RHS must have the same type. Not checked if the statement contained a syntax or
+        // lexical error: the right-hand side might not be what the programmer wrote.
+        if (e != nullptr and known(e->type_of()) and known(rhs.ty) and damage == before
+            and !compatible(e->type_of(), rhs.ty))
+            semantic(start, 93);
     } else {
         // Procedure call (with or without an argument list).
         if (e != nullptr and known(e->type_of()) and !is(e->type_of(), T::type_proc)) semantic(id, 90);
