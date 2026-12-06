@@ -344,7 +344,11 @@ void error_handler::generate_listing()
 		listing_file << setw(4) << line_number << "  " << source_line << endl;
 		while ((err != NULL) and (err->line_no <= line_number))
 		{
-			listing_file << "      " << string(err->pos_no > 0 ? err->pos_no : 0, ' ') << "^" << endl;
+			// Copy tabs from the source line so the caret lines up under the reported column.
+			string pad = "";
+			for (int i = 0; i < err->pos_no and i < (int) source_line.length(); i++)
+				pad += (source_line[i] == '\t') ? '\t' : ' ';
+			listing_file << "      " << pad << "^" << endl;
 			listing_file << "*** ERROR #" << err->err_no << ": " << error_message[err->err_no] << endl;
 			err = err->next;
 		}

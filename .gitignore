@@ -1,3 +1,5 @@
 *.o
 compiler
 .DS_Store
+*.lis
+CODE

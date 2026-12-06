@@ -178,8 +178,9 @@ bool process_command_line(int argc, char *argv[]) {
 		}
 		else
 		{
-			root_filename = source_filename.substr(0, source_filename.find(".")); 	// The root filename is up to the first "." character
-																					// or the whole name if not present.
+			// The root filename is the source name without its extension. (Final phase fix: the original
+			// code cut at the FIRST '.', so "./program1" or "../tests/x.lille" gave an empty root.)
+			root_filename = filesystem::path(source_filename).replace_extension("").string();
 			listing_filename = root_filename + ".lis";		// Append ".lis" to the end of the root filename.
 			if (!cflag)
 				code_filename = root_filename + ".pal";			// Append ".pal" tp the end of the root filename.
