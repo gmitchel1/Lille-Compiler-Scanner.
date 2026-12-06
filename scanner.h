@@ -1,4 +1,9 @@
 /*
+ * Gracie Mitchell | CSC-4510 | Error Recovery / Completed Compiler Phase
+ * Declares expected_symbol_error() so the parser can report "<symbol> expected" during recovery.
+ * Debugging remains disabled.
+ */
+/*
  * scanner.h
  *
  * Written:            1 June 2020
@@ -81,5 +86,9 @@ public:
     token* this_token();
     // Returns the current token, without advancing to the next token in the input stream.
 };
+
+int expected_symbol_error(symbol::symbol_type s);
+// Error number of the "<symbol> is expected" message for symbol s. Shared by must_be() and the
+// parser's error recovery so that every "missing symbol" message is worded consistently.
 
 #endif /* SCANNER_H_ */

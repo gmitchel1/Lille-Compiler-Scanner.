@@ -1,4 +1,10 @@
 /*
+ * Gracie Mitchell | CSC-4510 | Error Recovery / Completed Compiler Phase
+ * Corrected the symbol -> "expected" message table (WHEN/WHILE/WRITE/WRITELN were off by one) and
+ * exported it as expected_symbol_error() for the parser's Scheme 2 recovery; non-ASCII bytes are now
+ * reported as illegal characters instead of being skipped as whitespace; EOF token gets a valid position.
+ */
+/*
  * Gracie Mitchell | CSC-4510 | Semantic Analysis Phase
  * Pragmas TRACE/UNTRACE, DEBUG and ERROR_LIMIT now act on the symbol table / error handler.
  */
@@ -69,8 +75,18 @@ scanner::scanner(string source_filename, id_table* id_t, error_handler* e) : sca
 }
 
 
-int error_message(symbol::symbol_type s)
+static bool is_blank(char c)
+// Whitespace / control characters (including the end_marker) separate tokens.
+{
+	return static_cast<unsigned char>(c) <= ' ';
+}
+
+
+int expected_symbol_error(symbol::symbol_type s)
 // Error message associated with symbol s in scanner. This is used so that we have consistency in the error message returned.
+// Final phase: renamed (it is now shared with the parser's error recovery, which reports "<symbol> expected")
+// and the WHEN / WHILE / WRITE / WRITELN entries corrected -- they were shifted by one, so a missing WHILE
+// reported "WRITE expected" and a missing WRITELN reported the unterminated-string message (60).
 {
 	switch (s) {
 	case symbol::identifier:
@@ -245,16 +261,16 @@ int error_message(symbol::symbol_type s)
 		return 56;
 		break;
 	case symbol::when_sym:
-		return 57;
+		return 134;		// new message: "A WHEN symbol is expected."
 		break;
 	case symbol::while_sym:
-		return 58;
+		return 57;
 		break;
 	case symbol::write_sym:
-		return 59;
+		return 58;
 		break;
 	case symbol::writeln_sym:
-		return 60;
+		return 59;
 		break;
 	default:
 		throw lille_exception("Unexpected symbol passed to Error_Message inside Scanner.");
@@ -324,10 +340,14 @@ token* scanner::get_token()
 // Get the current token from the input stream. It is held in the private variable current_token.
 {
 	//skip whitespace and comments to find start of next token.
-	while ((!eof_flag) and ((next_char <= ' ') or ((next_char == '-') and (following_char() == '-'))))
+	// Final phase fix: compare as UNSIGNED char. Bytes >= 128 (e.g. UTF-8 smart quotes pasted from a
+	// word processor) are negative as plain char, so they used to satisfy "<= ' '" and were silently
+	// skipped as whitespace. Now only real control/space characters are skipped and any other
+	// byte reaches the scanner, which reports it as an illegal character.
+	while ((!eof_flag) and ((is_blank(next_char)) or ((next_char == '-') and (following_char() == '-'))))
 	{
 		// skip whitespace
-		while ((!eof_flag) and (next_char <= ' '))
+		while ((!eof_flag) and is_blank(next_char))
 		{
 			get_char();
 		}
@@ -346,9 +366,9 @@ token* scanner::get_token()
 
 	if (!eof_flag)	// If not at end of file
 	{
-		if (isalpha(next_char))
+		if (isalpha(static_cast<unsigned char>(next_char)))
 			scan_alpha();
-		else if (isdigit(next_char))
+		else if (isdigit(static_cast<unsigned char>(next_char)))
 			scan_digit();
 		else
 			scan_special_symbol();
@@ -381,7 +401,8 @@ token* scanner::get_token()
 	else
 	{
 		// At eof. Set token to end_of_program to indicate end of input.
-		current_token = new token(new symbol(symbol::end_of_program), line_number, pos_on_line);
+		// Final phase fix: pos_on_line is -1 after the last buffer refill; report column 0 instead.
+		current_token = new token(new symbol(symbol::end_of_program), line_number, (pos_on_line < 0 ? 0 : pos_on_line));
 			// This is the token returned if at end of file.
 			// The parser needs to process this to make sure that
 			// there is no extraneous text after the end of the
@@ -454,7 +475,7 @@ void scanner::scan_alpha()
 
 	current_identifier_name += char(toupper(next_char)); 	// in case it is an identifier, we need to record what the identifier actually is.
 	get_char();
-	while (isalpha(next_char) or isdigit(next_char) or (next_char == '_'))
+	while (isalpha(static_cast<unsigned char>(next_char)) or isdigit(static_cast<unsigned char>(next_char)) or (next_char == '_'))
 	{
 		if ((next_char == '_') and (following_char() == '_'))
 			malformed_ident = true;
@@ -749,6 +770,11 @@ void scanner::scan_special_symbol()
 	default:
 		current_symbol = new symbol(symbol::nul);
 		error->flag(current_line_number, current_pos_on_line, 74); 	// illegal character.
+		// Final phase: a multi-byte UTF-8 character is ONE illegal character. Skip its
+		// continuation bytes (10xxxxxx) so it produces one error, not three.
+		if (static_cast<unsigned char>(next_char) >= 0xC0)
+			while ((static_cast<unsigned char>(following_char()) & 0xC0) == 0x80)
+				get_char();
 		break;
 	}
 	get_char();	// get the next character
@@ -869,7 +895,7 @@ void scanner::must_be(symbol::symbol_type s)
 	if (current_token->get_sym() == s)
 		get_token();
 	else
-		error->flag(current_token, error_message(s));
+		error->flag(current_token, expected_symbol_error(s));
 }
 
 
