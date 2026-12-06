@@ -1,4 +1,7 @@
-/* Gracie Mitchell | CSC-4510 | Semantic Analysis Phase: create the array-of-BSTs id_table and
+/* Gracie Mitchell | CSC-4510 | Error Recovery / Completed Compiler Phase: the parser now recovers from
+ * syntax errors (Scheme 2), so compilation always runs to the end of the file; the summary reports
+ * lexical / syntax / semantic error counts. New -t flag prints an error-recovery trace (off by default).
+ * Gracie Mitchell | CSC-4510 | Semantic Analysis Phase: create the array-of-BSTs id_table and
  * share it with the scanner (pragmas) and parser (declarations, scoped lookup, type checks).
  * Gracie Mitchell | CSC-4510 | Parser Phase integration: invoke recursive-descent parser.
  * Original author and copyright notice retained below. */
@@ -30,6 +33,7 @@
  *		-l 				Generate a listing file
  *		-o filename  	Generate code file with the specified name
  *		-h	Help		Generate help instructions
+ *		-t				Trace Scheme 2 error recovery (tokens skipped, where parsing resumes)
  *
  **************************************************************************************************/
 
@@ -58,6 +62,7 @@ const string default_source_file_name = "SOURCE";	// Default source code file na
 const string default_code_filename = "CODE";	// Default code file name if one not specified on command line
 
 bool listing_required {false};							// Should a listing file be generated?
+bool trace_recovery {false};							// -t: show which tokens error recovery skips
 
 string source_filename;							// Name of the source file containing DO code to be compiled.
 string code_filename;							// Name of the PAL output file to be generated.
@@ -113,6 +118,8 @@ bool process_command_line(int argc, char *argv[]) {
 					cout << "        -l              Create a listing file showing source code and all errors" << endl;
 					cout << "                        detected during the compilation process. Line numbers are" << endl;
 					cout << "                        provided." << endl;
+					cout << "        -t              Trace error recovery: show the tokens skipped after a syntax" << endl;
+					cout << "                        error and where parsing resumes." << endl;
 					cout << "        -o filename     The generated code file (PAL code) is named filename." << endl;
 					cout << "                        If this flag is not present, then the default name of" << endl;
 					cout << "                        of the code file is " << default_code_filename << endl;
@@ -123,6 +130,10 @@ bool process_command_line(int argc, char *argv[]) {
 				// Generate a listing
 				listing_required = true;	// Set global flag to show that a listing is required.
 				// Name of listing file is based on the name of the source file. It is set up after the command line is processed.
+			}
+			else if (arg == "-t")
+			{
+				trace_recovery = true;	// Error-recovery trace (debugging aid; normal output unchanged).
 			}
 			else if (arg == "-o")
 			{
@@ -209,7 +220,8 @@ bool process_command_line(int argc, char *argv[]) {
             id_tab = new id_table(err);
             scan = new scanner(source_filename, id_tab, err);
             parser syntax_parser(scan, err, id_tab);
-            syntax_parser.parse();
+            syntax_parser.set_trace(trace_recovery);
+            syntax_parser.parse();		// parses the whole file, recovering from syntax errors
 
 			// Create a symbol_table object
 
@@ -230,6 +242,9 @@ bool process_command_line(int argc, char *argv[]) {
 			stop = high_resolution_clock::now();
 			time_span = duration_cast < milliseconds > (stop - start);
 
+			if (err->error_count() > 0)
+				cout << "Errors by phase: " << err->lexical_count() << " lexical, " << err->syntax_count()
+				     << " syntax, " << err->semantic_count() << " semantic." << endl;
 			cout << "Execution completed in " << time_span.count() << " milliseconds with " << err->error_count() << " errors found." << endl;
 		}
 		catch (lille_exception &e)
