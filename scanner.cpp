@@ -283,7 +283,7 @@ void scanner::get_char()
 {
 	// gets the next character from the input stream. Checks for end of line and end of file.
 
-	if ((pos_on_line + 1) < input_buffer.length())
+	if ((pos_on_line + 1) < static_cast<int>(input_buffer.length()))
 	{
 		pos_on_line++;
 		next_char = input_buffer.at(pos_on_line);
@@ -298,7 +298,7 @@ char scanner::following_char()
 {
 	// return the character after next_char;
 	//if (pos_on_line < (input_buffer.length()-1))
-	if ((!eof_flag) and ((pos_on_line + 1) < input_buffer.length()))
+	if ((!eof_flag) and ((pos_on_line + 1) < static_cast<int>(input_buffer.length())))
 		return input_buffer.at(pos_on_line + 1);
 	else
 		return end_marker;;
@@ -307,10 +307,13 @@ char scanner::following_char()
 
 void scanner::get_line()
 {
-	if (!source_file.eof())
+	// Final phase fix: a file that ends with a newline used to produce one extra, phantom line, so
+	// errors at end of file were reported on a line that does not exist. A line is only counted
+	// when getline() actually reads one.
+	if (!source_file.eof() and getline(source_file, input_buffer))
 	{
-		getline(source_file, input_buffer);
 		line_number++;
+		last_line_length = input_buffer.length();
 	}
 	else
 	{
@@ -401,8 +404,8 @@ token* scanner::get_token()
 	else
 	{
 		// At eof. Set token to end_of_program to indicate end of input.
-		// Final phase fix: pos_on_line is -1 after the last buffer refill; report column 0 instead.
-		current_token = new token(new symbol(symbol::end_of_program), line_number, (pos_on_line < 0 ? 0 : pos_on_line));
+		// EOF is reported just after the last character of the last line of the file.
+		current_token = new token(new symbol(symbol::end_of_program), line_number, last_line_length);
 			// This is the token returned if at end of file.
 			// The parser needs to process this to make sure that
 			// there is no extraneous text after the end of the

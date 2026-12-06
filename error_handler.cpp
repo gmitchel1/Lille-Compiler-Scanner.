@@ -146,7 +146,7 @@ void error_handler::initialize_error_messages()
 	error_message[44] = "An OR symbol is expected.";
 	error_message[45] = "A PRAGMA symbol is expected.";
 	error_message[46] = "A PROCEDURE symbol is expected.";
-	error_message[47] = "A PROGRAM symbol is expected";
+	error_message[47] = "A PROGRAM symbol is expected.";
 	error_message[48] = "A READ symbol is expected.";
 	error_message[49] = "A REAL symbol is expected.";
 	error_message[50] = "A REF symbol is expected.";

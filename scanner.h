@@ -37,6 +37,7 @@ private:
 
 	int pos_on_line;				// position on current line
 	int line_number;				// current line number
+	int last_line_length {0};		// length of the last line read (EOF is reported just after it)
 	bool eoln_flag;					// flag to indicate of whole string (line) has been processed
 
 	string input_buffer;			// line from source file that is currently being processed
